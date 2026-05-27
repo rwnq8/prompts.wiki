@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-05-27 | **Source:** `G:\My Drive\prompts\`
+**Last updated:** 2026-05-27 (v2 - consolidated) | **Source:** `G:\My Drive\prompts\`
 
 ## System Overview
 
@@ -9,32 +9,32 @@ The prompts system is a 3-agent factory for system prompt engineering. Each agen
 ## 9-Layer Architecture Model
 
 ```
-┌─────────────────────────────────────────────────┐
-│  9. GitHub Layer — Wiki, Issues, Projects, Releases │
-├─────────────────────────────────────────────────┤
-│  8. Deployment Layer — DeepChat DB, app-settings, skills │
-├─────────────────────────────────────────────────┤
-│  7. Tools Layer — Python, File I/O, Git, Web Search, YoBrowser │
-├─────────────────────────────────────────────────┤
-│  6. Templates Layer — DoD, charters, checklists (fill_prompt_template) │
-├─────────────────────────────────────────────────┤
-│  5. Skills Layer — 7 on-demand workflow skills (skill_view) │
-├─────────────────────────────────────────────────┤
-│  4. Subagent Layer — EXPLORER, IMPLEMENTER, REVIEWER slots │
-├─────────────────────────────────────────────────┤
-│  3. Agent Config Layer — PROJECTS-AGENT, PROMPTS-AGENT, QWAV-AGENT │
-├─────────────────────────────────────────────────┤
-│  2. System Prompt Layer — DEFAULT.md, META-PROMPT-DEEPSEEK.md, QWAV-DEFAULT.md │
-├─────────────────────────────────────────────────┤
-│  1. Core Rules Layer — Rules 1-14 (verification, anti-fabrication, git hygiene) │
-└─────────────────────────────────────────────────┘
++-------------------------------------------------+
+|  9. GitHub Layer -- Wiki, Issues, Projects, Releases |
++-------------------------------------------------+
+|  8. Deployment Layer -- DeepChat DB, app-settings, skills |
++-------------------------------------------------+
+|  7. Tools Layer -- Python, File I/O, Git, Web Search, YoBrowser |
++-------------------------------------------------+
+|  6. Templates Layer -- DoD, charters, checklists (fill_prompt_template) |
++-------------------------------------------------+
+|  5. Skills Layer -- 7 on-demand workflow skills (skill_view) |
++-------------------------------------------------+
+|  4. Subagent Layer -- EXPLORER, IMPLEMENTER, REVIEWER slots |
++-------------------------------------------------+
+|  3. Agent Config Layer -- PROJECTS-AGENT, PROMPTS-AGENT, QWAV-AGENT |
++-------------------------------------------------+
+|  2. System Prompt Layer -- DEFAULT.md, META-PROMPT-DEEPSEEK.md, QWAV-DEFAULT.md |
++-------------------------------------------------+
+|  1. Core Rules Layer -- Rules 1-14 (verification, anti-fabrication, git hygiene) |
++-------------------------------------------------+
 ```
 
 ### Layer Details
 
 | Layer | Description | Key Files |
 |:------|:------------|:----------|
-| **1. Core Rules** | Inviolable operating rules embedded in every prompt | Rules 1-14 (see DEFAULT.md §1) |
+| **1. Core Rules** | Inviolable operating rules embedded in every prompt | Rules 1-14 (see DEFAULT.md SS1) |
 | **2. System Prompts** | The full prompt loaded into each agent at session start | `DEFAULT.md`, `META-PROMPT-DEEPSEEK.md`, `QWAV-DEFAULT.md` |
 | **3. Agent Configs** | Deployment configs mapping prompts to DeepChat agents | `agents/PROJECTS-AGENT.md`, `PROMPTS-AGENT.md`, `QWAV-AGENT.md` |
 | **4. Subagents** | Delegate slots for parallel/chain execution | `agents/subagents/EXPLORER-SUBAGENT.md`, `IMPLEMENTER-SUBAGENT.md`, `REVIEWER-SUBAGENT.md` |
@@ -48,9 +48,9 @@ The prompts system is a 3-agent factory for system prompt engineering. Each agen
 
 | Agent | Slot ID | System Prompt | Write Boundary | Role |
 |:------|:--------|:--------------|:---------------|:-----|
-| **Projects** | slot-mp80dr5g-oh9g | `DEFAULT.md` | `G:\My Drive\projects\<name>\` | Research, code, documents — the primary workhorse |
+| **Projects** | slot-mp80dr5g-oh9g | `DEFAULT.md` | `G:\My Drive\projects\<name>\` | Research, code, documents -- the primary workhorse |
 | **Prompts** | slot-mp80e4mj-5s1l | `META-PROMPT-DEEPSEEK.md` | `G:\My Drive\prompts\` | System prompt factory, architecture design, templates |
-| **QWAV** | (varies) | `QWAV-DEFAULT.md` | `G:\My Drive\QWAV\` | Portfolio/Program Manager — cross-project coordination |
+| **QWAV** | (varies) | `QWAV-DEFAULT.md` | `G:\My Drive\QWAV\` | Portfolio/Program Manager -- cross-project coordination |
 
 ## Subagent Slots
 
@@ -58,11 +58,11 @@ Each agent can delegate tasks to subagent clones via `subagent_orchestrator`:
 
 | Subagent | Role | Tool Reliability | Strategy |
 |:---------|:-----|:-----------------|:---------|
-| **EXPLORER** (self) | Divergent thinking, brainstorming, edge-case discovery | ~35% file I/O | TEXT-ONLY — all inputs must be inline |
-| **IMPLEMENTER** (slot-mp80dr5g-oh9g) | Convergent execution, drafting from specs | ~35% file I/O | TEXT-ONLY — parent handles all file I/O and git |
-| **REVIEWER** (slot-mp80e4mj-5s1l) | Blind validation, reader testing, fabrication audit | ~35% file I/O | TEXT-ONLY — full content must be inline |
+| **EXPLORER** (self) | Divergent thinking, brainstorming, edge-case discovery | ~35% file I/O | TEXT-ONLY -- all inputs must be inline |
+| **IMPLEMENTER** (slot-mp80dr5g-oh9g) | Convergent execution, drafting from specs | ~35% file I/O | TEXT-ONLY -- parent handles all file I/O and git |
+| **REVIEWER** (slot-mp80e4mj-5s1l) | Blind validation, reader testing, fabrication audit | ~35% file I/O | TEXT-ONLY -- full content must be inline |
 
-**Chaining Pattern:** EXPLORER → IMPLEMENTER → REVIEWER → Parent saves output.
+**Chaining Pattern:** EXPLORER -> IMPLEMENTER -> REVIEWER -> Parent saves output.
 
 ## Sandboxing Model
 
@@ -87,58 +87,77 @@ Cross-boundary work requires agent handoff via the user or structured delegation
 
 Skills are installed at `%APPDATA%\DeepChat\skills\<name>\SKILL.md`. They load on demand via `skill_view()` and unload after use.
 
-## Deployment Protocol
+## Deployment Pipeline
 
-### Source → Database Pipeline
+**`tools/deploy.py`** is the automated deployment pipeline. It syncs canonical files to the DeepChat runtime:
 
-```
-G:\My Drive\prompts\DEFAULT.md              ──→ agent.db (Projects agent)
-G:\My Drive\prompts\META-PROMPT-DEEPSEEK.md ──→ agent.db (Prompts agent)
-G:\My Drive\prompts\QWAV-DEFAULT.md         ──→ agent.db (QWAV agent)
-G:\My Drive\prompts\skills\                 ──→ %APPDATA%\DeepChat\skills\
-G:\My Drive\prompts\app-settings.json       ──→ %APPDATA%\DeepChat\app-settings.json
+```bash
+python tools/deploy.py              # Deploy everything
+python tools/deploy.py --dry-run    # Preview what would change
+python tools/deploy.py --skills-only  # Deploy only skills
 ```
 
-### Verification Steps
+**What it deploys:**
 
-1. Check `agent.db` — `SELECT name, length(system_prompt) FROM agents WHERE agent_type='deepchat'`
-2. Check skills — `Test-Path "$env:APPDATA\DeepChat\skills\<name>\SKILL.md"`
-3. Check `app-settings.json` — verify `default_system_prompt` key
-4. **Restart DeepChat** after any prompt or skill change (templates require restart to activate)
+| Asset | Canonical Path | Runtime Target |
+|:------|:---------------|:---------------|
+| System prompts | `DEFAULT.md`, `META-PROMPT-DEEPSEEK.md`, `QWAV-DEFAULT.md` | `agent.db` (SQLite) |
+| Skills | `skills/<name>/SKILL.md` | `%APPDATA%\DeepChat\skills\<name>\SKILL.md` |
+| Config files | `config/mcp-settings.json`, `config/acp_agents.json` | `%APPDATA%\DeepChat\` |
+| Default system prompt | Managed in `app-settings.json` | `%APPDATA%\DeepChat\app-settings.json` |
 
-### Optimized Settings Mirror
+**Post-deployment:** DeepChat restart required for prompt and skill changes. Templates activate immediately.
 
-`optimized-settings/` is a deployment staging directory that mirrors the live DeepChat configuration:
-- `optimized-settings/system-prompts/` → agent prompts
-- `optimized-settings/skills/` → skill SKILL.md files
-- `optimized-settings/templates/` → prompt templates
-- `optimized-settings/agents/` → agent configuration docs
-- `optimized-settings/config/` → MCP, ACP, and model configs
+### Three-Way Redundancy
+
+Designed to survive platform failure (GitHub org flag, Google account issue, etc.):
+
+| Layer | Mechanism | Failure Mode It Survives |
+|:------|:----------|:-------------------------|
+| 1. GitHub | `git push origin main` on every commit | Local disk failure |
+| 2. Google Drive | Canonical files live on Google Drive | GitHub outage / org flag |
+| 3. Cloudflare R2 | Sync via `cloudflare-deployer` skill | Google account issue |
+
+### Consolidation Note (2026-05-27)
+
+**`optimized-settings/` has been ELIMINATED.** It was a deployment staging mirror that forked from canonical source, causing confusion and divergence. All unique assets (7 skills, 3 config files) were consolidated into canonical root paths. The `.gitignore` blocks its return.
 
 ## File Structure
 
 ```
-G:\My Drive\prompts\
-├── DEFAULT.md                    # Projects agent system prompt (v2.0-TRIMMED, ~10K)
-├── META-PROMPT-DEEPSEEK.md       # Prompts agent system prompt (v4.6, ~41K)
-├── QWAV-DEFAULT.md               # QWAV agent system prompt (v2.1, ~35K)
-├── prompts.json                  # Auto-generated template registry
-├── agents/
-│   ├── PROJECTS-AGENT.md         # Deployment config for Projects
-│   ├── PROMPTS-AGENT.md          # Deployment config for Prompts
-│   ├── QWAV-AGENT.md             # Deployment config for QWAV
-│   ├── SUBAGENT-REFERENCE.md     # Parent-facing subagent reference
-│   ├── SYSTEM-PROMPT-SIZING.md   # Sizing guide
-│   └── subagents/
-│       ├── EXPLORER-SUBAGENT.md
-│       ├── IMPLEMENTER-SUBAGENT.md
-│       └── REVIEWER-SUBAGENT.md
-├── templates/                    # fill_prompt_template templates
-├── skills/                       # Skill source files (7 skills)
-├── tools/                        # system_audit.py and utilities
-├── optimized-settings/           # Deployment staging mirror
-├── scholar/                      # Research pipeline (STAGE-1 through STAGE-4)
-├── email/                        # Email agent templates
-├── pdf/                          # PDF builder resources
-└── .github/                      # GitHub workflows
+G:\My Drive\prompts\              # CANONICAL SOURCE (git-tracked, on Google Drive)
++-- DEFAULT.md                    # Projects agent system prompt (v2.0-TRIMMED, ~11K)
++-- META-PROMPT-DEEPSEEK.md       # Prompts agent system prompt (v4.6, ~42K)
++-- QWAV-DEFAULT.md               # QWAV agent system prompt (v2.1, ~35K)
++-- prompts.json                  # Auto-generated template registry
++-- agents/
+|   +-- PROJECTS-AGENT.md         # Deployment config for Projects
+|   +-- PROMPTS-AGENT.md          # Deployment config for Prompts
+|   +-- QWAV-AGENT.md             # Deployment config for QWAV
+|   +-- SUBAGENT-REFERENCE.md     # Parent-facing subagent reference
+|   +-- SYSTEM-PROMPT-SIZING.md   # Sizing guide
+|   +-- subagents/
+|       +-- EXPLORER-SUBAGENT.md
+|       +-- IMPLEMENTER-SUBAGENT.md
+|       +-- REVIEWER-SUBAGENT.md
++-- skills/                       # 7 on-demand workflow skills (canonical source)
+|   +-- closeout-manager/
+|   +-- cloudflare-deployer/
+|   +-- email-composer/
+|   +-- git-hygiene/
+|   +-- github-manager/
+|   +-- publication-publisher/
+|   +-- template-catalog/
++-- config/                       # DeepChat runtime config files
+|   +-- mcp-settings.json
+|   +-- acp_agents.json
+|   +-- model-config.json
++-- templates/                    # fill_prompt_template templates
++-- tools/
+|   +-- deploy.py                 # Automated deployment pipeline (v1.0)
+|   +-- system_audit.py           # System health check utility
++-- scholar/                      # Research pipeline (STAGE-1 through STAGE-4)
++-- email/                        # Email agent templates
++-- pdf/                          # PDF builder resources
++-- .github/                      # GitHub workflows
 ```
