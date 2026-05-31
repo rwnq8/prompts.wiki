@@ -163,9 +163,6 @@ G:\My Drive\prompts\              # CANONICAL SOURCE (git-tracked, on Google Dri
 |   +-- system_audit.py           # System health check utility
 |   +-- kaizen_engine.py          # Kaizen self-improvement engine
 |   +-- rebuild_prompts_json.py   # Template registry builder
-+-- discovery/                    # Discovery Index infrastructure
-+-- audit/                        # System audit reports
-+-- email/                        # Email agent templates
 +-- .github/                      # GitHub workflows
 +-- .wrangler/                    # Wrangler state
 ```
