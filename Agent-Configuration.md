@@ -1,6 +1,6 @@
 # Agent Configuration
 
-**Last updated:** 2026-05-27 | **Source:** `G:\My Drive\prompts\agents\`
+**Last updated:** 2026-05-31 | **Source:** `G:\My Drive\prompts\agents\`
 
 ## Configuration Files
 
@@ -11,7 +11,7 @@ Each agent has a deployment config at `agents/<NAME>-AGENT.md` that specifies ho
 | Field | Value |
 |:------|:------|
 | **Agent Name** | Projects |
-| **System Prompt Source** | `DEFAULT.md` (v2.0-TRIMMED, ~10K chars) |
+| **System Prompt Source** | `DEFAULT.md` (v3.9, ~41K chars) |
 | **Database Entry** | `agent.db` → agents table, name='Projects', agent_type='deepchat' |
 | **Write Boundary** | `G:\My Drive\projects\<name>\` |
 | **Primary Role** | Research, code execution, document creation — the workhorse agent |
@@ -46,7 +46,7 @@ Each agent has a deployment config at `agents/<NAME>-AGENT.md` that specifies ho
 | Field | Value |
 |:------|:------|
 | **Agent Name** | Prompts |
-| **System Prompt Source** | `META-PROMPT-DEEPSEEK.md` (v4.6, ~41K chars) |
+| **System Prompt Source** | `META-PROMPT-DEEPSEEK.md` (v5.0, ~54K chars) |
 | **Database Entry** | `agent.db` → agents table, name='Prompts', agent_type='deepchat' |
 | **Write Boundary** | `G:\My Drive\prompts\` (Tier-1 only) |
 | **Primary Role** | System prompt factory — creates, reviews, and improves prompts for all agents |
@@ -90,7 +90,7 @@ The Prompts agent has a strict scope boundary:
 | Field | Value |
 |:------|:------|
 | **Agent Name** | QWAV |
-| **System Prompt Source** | `QWAV-DEFAULT.md` (v2.1, ~35K chars) |
+| **System Prompt Source** | `QWAV-DEFAULT.md` (v3.8, ~40K chars) |
 | **Database Entry** | `agent.db` → agents table, name='QWAV', agent_type='deepchat' |
 | **Write Boundary** | `G:\My Drive\QWAV\` |
 | **Primary Role** | Portfolio/Program Manager — cross-project coordination, strategy, resource allocation |
@@ -123,7 +123,7 @@ The Prompts agent has a strict scope boundary:
 | Field | Value |
 |:------|:------|
 | **Config Key** | `default_system_prompt` in `app-settings.json` |
-| **Version** | v2.0-TRIMMED (~7.2K chars) |
+| **Version** | v3.9-TRIMMED (~31K chars) |
 | **Purpose** | Fallback prompt when no agent-specific prompt is configured |
 | **Location** | `%APPDATA%\DeepChat\app-settings.json` |
 

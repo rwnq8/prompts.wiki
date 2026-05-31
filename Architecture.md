@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-05-27 (v2 - consolidated) | **Source:** `G:\My Drive\prompts\`
+**Last updated:** 2026-05-31 (v3) | **Source:** `G:\My Drive\prompts\`
 
 ## System Overview
 
@@ -18,7 +18,7 @@ The prompts system is a 3-agent factory for system prompt engineering. Each agen
 +-------------------------------------------------+
 |  6. Templates Layer -- DoD, charters, checklists (fill_prompt_template) |
 +-------------------------------------------------+
-|  5. Skills Layer -- 7 on-demand workflow skills (skill_view) |
+|  5. Skills Layer -- 9 on-demand workflow skills (skill_view) |
 +-------------------------------------------------+
 |  4. Subagent Layer -- EXPLORER, IMPLEMENTER, REVIEWER slots |
 +-------------------------------------------------+
@@ -38,7 +38,7 @@ The prompts system is a 3-agent factory for system prompt engineering. Each agen
 | **2. System Prompts** | The full prompt loaded into each agent at session start | `DEFAULT.md`, `META-PROMPT-DEEPSEEK.md`, `QWAV-DEFAULT.md` |
 | **3. Agent Configs** | Deployment configs mapping prompts to DeepChat agents | `agents/PROJECTS-AGENT.md`, `PROMPTS-AGENT.md`, `QWAV-AGENT.md` |
 | **4. Subagents** | Delegate slots for parallel/chain execution | `agents/subagents/EXPLORER-SUBAGENT.md`, `IMPLEMENTER-SUBAGENT.md`, `REVIEWER-SUBAGENT.md` |
-| **5. Skills** | On-demand workflow knowledge loaded via `skill_view()` | `skills/` (7 skills, see Skill Catalog below) |
+| **5. Skills** | On-demand workflow knowledge loaded via `skill_view()` | `skills/` (9 skills, see Skill Catalog below) |
 | **6. Templates** | Reusable prompt templates via `fill_prompt_template` | `templates/` (DoD, charters, handoff, closeout, etc.) |
 | **7. Tools** | Runtime capabilities available to agents | Python, File I/O, Git, brave_web_search, YoBrowser, gh CLI |
 | **8. Deployment** | How prompts reach the running DeepChat instance | `agent.db` (SQLite), `app-settings.json`, `%APPDATA%\DeepChat\skills\` |
@@ -73,7 +73,7 @@ Each agent is confined to its write boundary:
 
 Cross-boundary work requires agent handoff via the user or structured delegation.
 
-## Skill Catalog (7 Skills)
+## Skill Catalog (9 Skills)
 
 | Skill | Trigger | Description |
 |:------|:--------|:------------|
@@ -84,6 +84,8 @@ Cross-boundary work requires agent handoff via the user or structured delegation
 | `publication-publisher` | Publishing to Zenodo/GitHub | Publication pipeline, DOI minting, release creation |
 | `github-manager` | Managing GitHub Issues/PRs | gh CLI workflows, issue triage, project boards |
 | `closeout-manager` | Closing out a session | Audit trail export, decision log, R2 snapshot |
+| `bling-usability-audit` | UI testing and visual polish | YoBrowser-driven BLING usability audits |
+| `kaizen-autonomous-update` | Autonomous system improvement | Full system-wide Kaizen update cycle |
 
 Skills are installed at `%APPDATA%\DeepChat\skills\<name>\SKILL.md`. They load on demand via `skill_view()` and unload after use.
 
@@ -120,16 +122,19 @@ Designed to survive platform failure (GitHub org flag, Google account issue, etc
 
 ### Consolidation Note (2026-05-27)
 
-**`optimized-settings/` has been ELIMINATED.** It was a deployment staging mirror that forked from canonical source, causing confusion and divergence. All unique assets (7 skills, 3 config files) were consolidated into canonical root paths. The `.gitignore` blocks its return.
+**`optimized-settings/` has been ELIMINATED.** It was a deployment staging mirror that forked from canonical source, causing confusion and divergence. All unique assets (9 skills, 3 config files) were consolidated into canonical root paths. The `.gitignore` blocks its return.
 
 ## File Structure
 
 ```
 G:\My Drive\prompts\              # CANONICAL SOURCE (git-tracked, on Google Drive)
-+-- DEFAULT.md                    # Projects agent system prompt (v2.0-TRIMMED, ~11K)
-+-- META-PROMPT-DEEPSEEK.md       # Prompts agent system prompt (v4.6, ~42K)
-+-- QWAV-DEFAULT.md               # QWAV agent system prompt (v2.1, ~35K)
++-- DEFAULT.md                    # Projects agent system prompt (v3.9, ~41K)
++-- META-PROMPT-DEEPSEEK.md       # Prompts agent system prompt (v5.0, ~54K)
++-- QWAV-DEFAULT.md               # QWAV agent system prompt (v3.8, ~40K)
 +-- prompts.json                  # Auto-generated template registry
++-- HANDOFF.md                    # Agent handoff protocol
++-- README.md                     # Repository documentation
++-- LICENSE                       # License file
 +-- agents/
 |   +-- PROJECTS-AGENT.md         # Deployment config for Projects
 |   +-- PROMPTS-AGENT.md          # Deployment config for Prompts
@@ -140,24 +145,29 @@ G:\My Drive\prompts\              # CANONICAL SOURCE (git-tracked, on Google Dri
 |       +-- EXPLORER-SUBAGENT.md
 |       +-- IMPLEMENTER-SUBAGENT.md
 |       +-- REVIEWER-SUBAGENT.md
-+-- skills/                       # 7 on-demand workflow skills (canonical source)
++-- skills/                       # 9 on-demand workflow skills (canonical source)
+|   +-- bling-usability-audit/
 |   +-- closeout-manager/
 |   +-- cloudflare-deployer/
 |   +-- email-composer/
 |   +-- git-hygiene/
 |   +-- github-manager/
+|   +-- kaizen-autonomous-update/
 |   +-- publication-publisher/
 |   +-- template-catalog/
 +-- config/                       # DeepChat runtime config files
 |   +-- mcp-settings.json
 |   +-- acp_agents.json
 |   +-- model-config.json
-+-- templates/                    # fill_prompt_template templates
++-- templates/                    # 18 fill_prompt_template templates
 +-- tools/
-|   +-- deploy.py                 # Automated deployment pipeline (v1.0)
+|   +-- deploy.py                 # Automated deployment pipeline
 |   +-- system_audit.py           # System health check utility
-+-- scholar/                      # Research pipeline (STAGE-1 through STAGE-4)
+|   +-- kaizen_engine.py          # Kaizen self-improvement engine
+|   +-- rebuild_prompts_json.py   # Template registry builder
++-- discovery/                    # Discovery Index infrastructure
++-- audit/                        # System audit reports
 +-- email/                        # Email agent templates
-+-- pdf/                          # PDF builder resources
 +-- .github/                      # GitHub workflows
++-- .wrangler/                    # Wrangler state
 ```
