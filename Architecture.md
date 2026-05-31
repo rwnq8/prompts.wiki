@@ -139,8 +139,6 @@ G:\My Drive\prompts\              # CANONICAL SOURCE (git-tracked, on Google Dri
 |   +-- PROJECTS-AGENT.md         # Deployment config for Projects
 |   +-- PROMPTS-AGENT.md          # Deployment config for Prompts
 |   +-- QWAV-AGENT.md             # Deployment config for QWAV
-|   +-- SUBAGENT-REFERENCE.md     # Parent-facing subagent reference
-|   +-- SYSTEM-PROMPT-SIZING.md   # Sizing guide
 |   +-- subagents/
 |       +-- EXPLORER-SUBAGENT.md
 |       +-- IMPLEMENTER-SUBAGENT.md
